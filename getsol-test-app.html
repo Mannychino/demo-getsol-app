@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GetSol - Send Naira, Get Crypto</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    body {
+      background-color: #ffffff;
+      font-family: 'Segoe UI', sans-serif;
+      color: #000;
+    }
+    .logo-text {
+      font-weight: bold;
+      font-size: 2rem;
+      color: #047857;
+    }
+    .btn-brand {
+      background-color: #150453;
+      color: white;
+      border: none;
+      font-weight: 600;
+    }
+    .btn-brand:hover {
+      background-color: #0a0228;
+      color: white;
+    }
+    .btn-brand:disabled {
+      background-color: #6b7280;
+    }
+    .btn-success-brand {
+      background-color: #047857;
+      color: white;
+      border: none;
+      font-weight: 600;
+    }
+    .btn-success-brand:hover {
+      background-color: #035c48;
+    }
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding: 2rem 0;
+    }
+    .page.active {
+      display: block;
+    }
+    .balance-display {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #047857;
+    }
+    .account-card {
+      background-color: #f9fafb;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .session-badge {
+      background-color: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    .transaction-card {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      transition: box-shadow 0.2s;
+    }
+    .transaction-card:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .success-icon {
+      width: 80px;
+      height: 80px;
+      background-color: #dcfce7;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      font-size: 3rem;
+      color: #047857;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background-color: #dcfce7;
+      color: #047857;
+      border-radius: 2rem;
+      font-weight: 600;
+    }
+    .transaction-summary {
+      background-color: #f9fafb;
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .error-text {
+      color: #dc2626;
+      font-size: 0.9rem;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: #9ca3af;
+    }
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- SIGNUP PAGE -->
+  <div id="signupPage" class="page active">
+    <div class="container d-flex align-items-center justify-content-center min-vh-100">
+      <div class="col-md-6 col-lg-5 shadow p-4 rounded">
+        <div class="text-center mb-4">
+          <div class="logo-text">GetSol</div>
+          <p class="text-muted fw-semibold fs-4">Send Naira, Get Crypto</p>
+        </div>
+
+        <form id="signupForm">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" class="form-control" id="fullName" placeholder="Enter your name" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" class="form-control" id="email" placeholder="Enter your email" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Phone Number</label>
+            <input type="tel" class="form-control" id="phone" placeholder="Enter phone number" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" class="form-control" id="password" placeholder="Enter password" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Confirm Password</label>
+            <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm password" required />
+          </div>
+
+          <button type="submit" class="btn btn-brand w-100">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIRTUAL ACCOUNT PAGE -->
+  <div id="accountPage" class="page">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+          <!-- Session Info -->
+          <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="session-badge">
+              <strong>Session ID:</strong> <span id="sessionId">--</span>
+            </span>
+            <button class="btn btn-sm btn-outline-danger" onclick="logout()">Logout</button>
+          </div>
+
+          <!-- Balance -->
+          <div class="mb-4">
+            <span class="balance-display">₦ <span id="userBalance">10,000</span></span>
+          </div>
+
+          <!-- Welcome Message -->
+          <div class="mb-4">
+            <h3 id="welcomeMsg">Welcome to the world of endless possibilities.</h3>
+          </div>
+
+          <!-- Virtual Account Card -->
+          <div class="account-card mb-4">
+            <div class="mb-3">
+              <span class="text-muted small">Bank Name</span>
+              <div class="fw-bold fs-5">GETSOL - Virtual Account</div>
+            </div>
+            <div class="mb-3">
+              <span class="text-muted small">Account Number</span>
+              <div class="fw-bold fs-5" id="accountNumber">--</div>
+            </div>
+            <div class="mb-3">
+              <span class="text-muted small">Account Name</span>
+              <div class="fw-bold fs-5" id="accountName">--</div>
+            </div>
+          </div>
+
+          <!-- Instructions -->
+          <div class="alert alert-info mb-4">
+            <strong>💡 How it works:</strong> Transfer Naira to your virtual account above. Your balance will update automatically and you can swap for crypto instantly!
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="row g-2 mb-4">
+            <div class="col-md-6">
+              <button class="btn btn-success-brand w-100" onclick="navigateToSwap()">Swap Now</button>
+            </div>
+            <div class="col-md-6">
+              <button class="btn btn-outline-secondary w-100" onclick="simulateDeposit()">Simulate Deposit (Demo)</button>
+            </div>
+          </div>
+
+          <!-- Transaction History Section -->
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <h5 class="mb-0 fw-bold">Transaction History</h5>
+              <small class="text-muted">All transactions for this session</small>
+            </div>
+            <div class="card-body" id="transactionHistoryContainer">
+              <div class="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <p>No transactions yet</p>
+                <small class="text-muted">Start swapping to see your transaction history</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SWAP PAGE -->
+  <div id="swapPage" class="page">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+          <!-- Back Button -->
+          <button class="btn btn-outline-secondary mb-3 no-print" onclick="navigateToAccount()">← Back to Account</button>
+
+          <!-- Balance Display -->
+          <div class="mb-3">
+            <span class="text-muted">Available Balance: </span>
+            <span class="fw-bold fs-5 text-success">₦<span id="swapBalance">0</span></span>
+          </div>
+
+          <!-- Header -->
+          <div class="text-center mb-4">
+            <h2 class="text-success fw-bold">Swap NGN for Crypto</h2>
+          </div>
+
+          <!-- Swap Card -->
+          <div class="card p-4 shadow-sm rounded-4">
+            <div class="mb-3">
+              <label for="tokenSelect" class="form-label fw-semibold">Select Token</label>
+              <select id="tokenSelect" class="form-select">
+                <option value="SOL">SOL (Solana)</option>
+                <option value="USDC">USDC (USD Coin)</option>
+                <option value="USDT">USDT (Tether)</option>
+                <option value="CNGN">cNGN (Naira Stablecoin)</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="ngnAmount" class="form-label fw-semibold">Amount in NGN</label>
+              <input type="number" class="form-control" id="ngnAmount" placeholder="Enter amount" min="100">
+              <div class="text-muted small mt-1">Minimum: ₦100 | Fee: 3%</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="solAddress" class="form-label fw-semibold">Your Solana Wallet Address</label>
+              <input type="text" class="form-control" id="solAddress" placeholder="Enter wallet address">
+              <div id="addressError" class="error-text mt-1" style="display: none;"></div>
+            </div>
+
+            <!-- Transaction Summary -->
+            <div class="transaction-summary mb-3">
+              <div class="small text-muted mb-2">Transaction Summary:</div>
+              <div class="d-flex justify-content-between mb-1">
+                <span>Amount:</span>
+                <span id="summaryAmount">₦0.00</span>
+              </div>
+              <div class="d-flex justify-content-between mb-1">
+                <span>Fee (3%):</span>
+                <span id="summaryFee">₦0.00</span>
+              </div>
+              <hr class="my-2">
+              <div class="d-flex justify-content-between">
+                <span class="fw-bold">You'll receive:</span>
+                <span class="fw-bold text-success" id="outputAmount">0 tokens</span>
+              </div>
+            </div>
+
+            <button class="btn btn-success-brand w-100" id="swapButton" disabled>Confirm Swap</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT PAGE -->
+  <div id="receiptPage" class="page">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+          <!-- Success Icon -->
+          <div class="success-icon">✓</div>
+
+          <!-- Heading -->
+          <div class="text-center mb-4">
+            <h1 class="text-success fw-bold">Transaction Successful!</h1>
+            <div class="status-badge">Confirmed</div>
+            <p class="text-muted mt-2">Thank you for using GetSol — your crypto is on the way.</p>
+          </div>
+
+          <!-- New Balance -->
+          <div class="mb-3 text-center">
+            <p class="text-muted"><strong>New Balance:</strong> ₦<span id="receiptBalance">0</span></p>
+          </div>
+
+          <!-- Receipt Card -->
+          <div class="card p-4 shadow-sm rounded-4">
+            <h5 class="mb-4 text-center text-muted fw-bold">Transaction Details</h5>
+            <table class="table table-borderless">
+              <tbody>
+                <tr>
+                  <td class="text-muted">Session ID</td>
+                  <td class="text-end small" id="receiptSessionId">--</td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Transaction ID</td>
+                  <td class="text-end fw-bold" id="txnId">--</td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Date & Time</td>
+                  <td class="text-end" id="txnDate">--</td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Status</td>
+                  <td class="text-end"><span class="text-success fw-bold">✓ Completed</span></td>
+                </tr>
+                <tr><td colspan="2"><hr class="my-2"></td></tr>
+                <tr>
+                  <td class="text-muted">Amount Sent</td>
+                  <td class="text-end fw-bold">₦<span id="receiptAmount">0</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Fee (3%)</td>
+                  <td class="text-end text-danger">- ₦<span id="receiptFee">0</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Net Amount</td>
+                  <td class="text-end">₦<span id="receiptNet">0</span></td>
+                </tr>
+                <tr><td colspan="2"><hr class="my-2"></td></tr>
+                <tr>
+                  <td class="text-muted">Token Type</td>
+                  <td class="text-end fw-bold"><span id="receiptToken">--</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Crypto Received</td>
+                  <td class="text-end fw-bold text-success"><span id="receiptCrypto">0</span> <span id="receiptTokenSymbol">--</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Exchange Rate</td>
+                  <td class="text-end">1 <span id="receiptRateToken">--</span> = ₦<span id="receiptRate">0</span></td>
+                </tr>
+                <tr><td colspan="2"><hr class="my-2"></td></tr>
+                <tr>
+                  <td class="text-muted">Wallet Address</td>
+                  <td class="text-end small" style="word-break: break-all;" id="receiptWallet">--</td>
+                </tr>
+                <tr>
+                  <td class="text-muted">Payment Method</td>
+                  <td class="text-end">GetSol Virtual Account</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="alert alert-info mb-0 small">
+              <strong>📌 Note:</strong> Your crypto will arrive in 5-10 minutes. Check your wallet for confirmation.
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-4 d-flex gap-2 no-print">
+            <button class="btn btn-success-brand flex-grow-1" onclick="navigateToAccount()">Back to Dashboard</button>
+            <button class="btn btn-outline-secondary flex-grow-1" onclick="window.print()">Download Receipt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Generate unique session ID
+    function generateSessionId() {
+      return 'SES-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    }
+
+    // Application State (in-memory, no localStorage)
+    const appState = {
+      user: null,
+      balance: 10000,
+      sessionId: generateSessionId(),
+      transactions: [],
+      currentTransaction: null
+    };
+
+    // Exchange rates
+    const exchangeRates = {
+      SOL: 100000,
+      USDC: 1600,
+      USDT: 1600,
+      CNGN: 1
+    };
+
+    // Navigation Functions
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function navigateToAccount() {
+      updateAccountPage();
+      showPage('accountPage');
+    }
+
+    function navigateToSwap() {
+      updateSwapPage();
+      showPage('swapPage');
+    }
+
+    function navigateToReceipt() {
+      updateReceiptPage();
+      showPage('receiptPage');
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout? All session data will be cleared.')) {
+        location.reload();
+      }
+    }
+
+    // SIGNUP FORM HANDLER
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (password !== confirmPassword) {
+        alert('Passwords do not match.');
+        return;
+      }
+
+      if (password.length < 6) {
+        alert('Password must be at least 6 characters.');
+        return;
+      }
+
+      appState.user = {
+        name: name,
+        email: email,
+        phone: phone,
+        virtualAccount: {
+          bank: 'GetSol Bank',
+          accountNumber: '99' + Math.floor(Math.random() * 10000000).toString().padStart(8, '0'),
+          name: name
+        },
+        createdAt: new Date()
+      };
+
+      navigateToAccount();
+    });
+
+    // UPDATE ACCOUNT PAGE
+    function updateAccountPage() {
+      if (!appState.user) {
+        showPage('signupPage');
+        return;
+      }
+
+      document.getElementById('sessionId').textContent = appState.sessionId;
+      document.getElementById('welcomeMsg').textContent = 
+        `Welcome ${appState.user.name} to the world of endless possibilities.`;
+      document.getElementById('accountNumber').textContent = appState.user.virtualAccount.accountNumber;
+      document.getElementById('accountName').textContent = appState.user.virtualAccount.name;
+      document.getElementById('userBalance').textContent = appState.balance.toLocaleString('en-NG', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      renderTransactionHistory();
+    }
+
+    // RENDER TRANSACTION HISTORY
+    function renderTransactionHistory() {
+      const container = document.getElementById('transactionHistoryContainer');
+      
+      if (appState.transactions.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📋</div>
+            <p>No transactions yet</p>
+            <small class="text-muted">Start swapping to see your transaction history</small>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      appState.transactions.slice().reverse().forEach((tx, index) => {
+        const shortWallet = tx.walletAddress.substring(0, 8) + '...' + tx.walletAddress.substring(tx.walletAddress.length - 6);
+        html += `
+          <div class="transaction-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="fw-bold text-success">${tx.tokenAmount.toFixed(6)} ${tx.token}</div>
+                <small class="text-muted">Transaction #${appState.transactions.length - index}</small>
+              </div>
+              <div class="text-end">
+                <div class="fw-bold">₦${tx.amount.toLocaleString('en-NG', {minimumFractionDigits: 2})}</div>
+                <small class="text-muted">${tx.timestamp.toLocaleDateString('en-NG')}</small>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <small class="text-muted">To: ${shortWallet}</small>
+              <span class="badge bg-success">Completed</span>
+            </div>
+            <div class="mt-2">
+              <small class="text-muted">TX ID: ${tx.id}</small>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // SIMULATE DEPOSIT
+    function simulateDeposit() {
+      const depositAmount = Math.floor(Math.random() * 5000) + 1000;
+      appState.balance += depositAmount;
+      updateAccountPage();
+      alert(`₦${depositAmount.toLocaleString()} has been deposited to your account!\n\nNew Balance: ₦${appState.balance.toLocaleString()}`);
+    }
+
+    // UPDATE SWAP PAGE
+    function updateSwapPage() {
+      document.getElementById('swapBalance').textContent = appState.balance.toLocaleString('en-NG', {
+        minimumFractionDigits: 2
+      });
+      document.getElementById('ngnAmount').value = '';
+      document.getElementById('solAddress').value = '';
+      calculateSwap();
+    }
+
+    // SWAP CALCULATION
+    function calculateSwap() {
+      const amount = parseFloat(document.getElementById('ngnAmount').value) || 0;
+      const token = document.getElementById('tokenSelect').value;
+
+      if (amount <= 0) {
+        document.getElementById('summaryAmount').textContent = '₦0.00';
+        document.getElementById('summaryFee').textContent = '₦0.00';
+        document.getElementById('outputAmount').textContent = '0 tokens';
+        document.getElementById('swapButton').disabled = true;
+        return;
+      }
+
+      if (amount > appState.balance) {
+        document.getElementById('outputAmount').textContent = 'Insufficient balance';
+        document.getElementById('outputAmount').style.color = '#dc2626';
+        document.getElementById('swapButton').disabled = true;
+        return;
+      }
+
+      if (amount < 100) {
+        document.getElementById('outputAmount').textContent = 'Minimum ₦100';
+        document.getElementById('outputAmount').style.color = '#dc2626';
+        document.getElementById('swapButton').disabled = true;
+        return;
+      }
+
+      const fee = amount * 0.03;
+      const netAmount = amount - fee;
+      const rate = exchangeRates[token];
+      const tokenAmount = netAmount / rate;
+
+      document.getElementById('summaryAmount').textContent = '₦' + amount.toLocaleString('en-NG', {minimumFractionDigits: 2});
+      document.getElementById('summaryFee').textContent = '₦' + fee.toLocaleString('en-NG', {minimumFractionDigits: 2});
+      document.getElementById('outputAmount').textContent = tokenAmount.toFixed(6) + ' ' + token;
+      document.getElementById('outputAmount').style.color = '#047857';
+
+      validateSwapForm();
+    }
+
+    // VALIDATE SOLANA ADDRESS
+    function validateSolanaAddress(address) {
+      const solanaRegex = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+      return solanaRegex.test(address);
+    }
+
+    function validateSwapForm() {
+      const amount = parseFloat(document.getElementById('ngnAmount').value) || 0;
+      const address = document.getElementById('solAddress').value.trim();
+      const addressError = document.getElementById('addressError');
+      const swapButton = document.getElementById('swapButton');
+
+      if (!address) {
+        swapButton.disabled = true;
+        addressError.style.display = 'none';
+        return;
+      }
+
+      if (!validateSolanaAddress(address)) {
+        addressError.textContent = 'Invalid Solana wallet address format';
+        addressError.style.display = 'block';
+        swapButton.disabled = true;
+        return;
+      }
+
+      addressError.style.display = 'none';
+
+      if (amount >= 100 && amount <= appState.balance) {
+        swapButton.disabled = false;
+      } else {
+        swapButton.disabled = true;
+      }
+    }
+
+    // Event Listeners for Swap Page
+    document.getElementById('ngnAmount').addEventListener('input', calculateSwap);
+    document.getElementById('tokenSelect').addEventListener('change', calculateSwap);
+    document.getElementById('solAddress').addEventListener('input', validateSwapForm);
+
+    // PROCESS SWAP
+    document.getElementById('swapButton').addEventListener('click', function() {
+      const amount = parseFloat(document.getElementById('ngnAmount').value);
+      const token = document.getElementById('tokenSelect').value;
+      const address = document.getElementById('solAddress').value.trim();
+      const fee = amount * 0.03;
+      const netAmount = amount - fee;
+      const rate = exchangeRates[token];
+      const tokenAmount = netAmount / rate;
+
+      appState.balance -= amount;
+
+      appState.currentTransaction = {
+        id: 'TXN' + Date.now(),
+        sessionId: appState.sessionId,
+        amount: amount,
+        fee: fee,
+        netAmount: netAmount,
+        token: token,
+        tokenAmount: tokenAmount,
+        rate: rate,
+        walletAddress: address,
+        timestamp: new Date(),
+        status: 'completed'
+      };
+
+      appState.transactions.push(appState.currentTransaction);
+
+      navigateToReceipt();
+    });
+
+    // UPDATE RECEIPT PAGE
+    function updateReceiptPage() {
+      const tx = appState.currentTransaction;
+      if (!tx) return;
+
+      document.getElementById('receiptBalance').textContent = appState.balance.toLocaleString('en-NG', {minimumFractionDigits: 2});
+      document.getElementById('receiptSessionId').textContent = tx.sessionId;
+      document.getElementById('txnId').textContent = tx.id;
+      document.getElementById('txnDate').textContent = tx.timestamp.toLocaleString('en-NG', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      document.getElementById('receiptAmount').textContent = tx.amount.toLocaleString('en-NG', {minimumFractionDigits: 2});
+      document.getElementById('receiptFee').textContent = tx.fee.toLocaleString('en-NG', {minimumFractionDigits: 2});
+      document.getElementById('receiptNet').textContent = tx.netAmount.toLocaleString('en-NG', {minimumFractionDigits: 2});
+      document.getElementById('receiptToken').textContent = tx.token;
+      document.getElementById('receiptCrypto').textContent = tx.tokenAmount.toFixed(6);
+      document.getElementById('receiptTokenSymbol').textContent = tx.token;
+      document.getElementById('receiptRateToken').textContent = tx.token;
+      document.getElementById('receiptRate').textContent = tx.rate.toLocaleString('en-NG');
+      
+      const wallet = tx.walletAddress;
+      if (wallet.length > 20) {
+        document.getElementById('receiptWallet').textContent = 
+          wallet.substring(0, 12) + '...' + wallet.substring(wallet.length - 12);
+      } else {
+        document.getElementById('receiptWallet').textContent = wallet;
+      }
+    }
+
+    // Initialize app
+    window.addEventListener('load', function() {
+      showPage('signupPage');
+    });
+  </script>
+</body>
+</html>
